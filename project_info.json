@@ -1,0 +1,6 @@
+{
+  "_help": "Fill in your group name and members. They appear in the footer of every page and on incident reports. Leave a value empty to hide it.",
+  "group_name": "",
+  "members": [],
+  "course": "IT113 · Information Assurance and Security 2"
+}

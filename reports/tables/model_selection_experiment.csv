@@ -1,0 +1,7 @@
+model,train_seconds,test_f1,recall_2000_phish,recall_obfuscation_attack,recall_goodword_attack
+Logistic Regression (word TF-IDF),30,0.9920300046882325,0.989,0.9975,0.5735
+Linear SVM (word TF-IDF),24,0.9936126574860826,0.993,0.998,0.537
+LR word TF-IDF + security features (chosen),65,0.9911556258419727,0.9935,0.997,0.65
+LR word + char n-grams + security features,301,0.9923270661278041,0.9945,0.997,0.624
+Naive Bayes (word TF-IDF),25,0.9742945958871353,0.96,0.984,0.5455
+Random Forest (security features),11,0.9529259084473808,0.955,0.93,0.652

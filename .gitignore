@@ -1,0 +1,37 @@
+# --- Python / tools ---
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.tmp
+
+# --- Secrets and per-computer files (never upload) ---
+llm_config.json
+api_keys.json
+.flask_secret
+.env
+
+# --- Local app data: history, audit log and feedback of THIS computer ---
+data/app/
+*.db
+*.db-wal
+*.db-shm
+
+# --- Raw corpora are downloaded on demand (data/processed/ IS uploaded) ---
+data/raw/
+
+# --- Old versions kept on the original computer only ---
+_backup_before_phishing_hook/
+
+# --- Files from the removed API-key feature (safe to delete locally) ---
+run_app_remote.bat
+create_api_key.bat
+src/api_keys.py
+app/templates/api.html
+app/templates/login.html
+app/static/api.js
+
+# --- OS clutter ---
+Thumbs.db
+desktop.ini
+.DS_Store

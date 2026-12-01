@@ -1,0 +1,27 @@
+indicator,coef
+Contains a URL,-1.093158056949331
+Raw IP-address URL,0.16957973272789525
+URL shortener,-0.026874415558209675
+"High-risk TLD (.ru, .cn, .tk, ...)",0.25437837468343455
+'@' inside URL,-0.07937877592408278
+Subdomains in URL host,0.0627573711070058
+Distinct link domains,0.37059924213162854
+HTML markup,0.005807650324538295
+Money amounts,-0.03729803761513812
+Urgency language,0.12886294773542473
+Credential / login request,0.08888202954078693
+Threat / account suspension,0.07410442170882886
+Reward / prize language,-0.022535305886616976
+Financial lure terms,0.639900713320414
+Call to action ('click here'),0.05585568809266972
+Generic greeting ('Dear customer'),0.35194251086645273
+Pharma / adult terms,0.6880652359704048
+Work / reply-chain cues,-0.7109247336008541
+ALL-CAPS subject,0.31739324488963233
+Subject starts with RE:/FW:,-0.4412300806910995
+Exclamation marks,0.46152978285007606
+Upper-case ratio,-0.09242482980213505
+Digit ratio,-0.2286877849325073
+Body length (log),0.23407872421655895
+Subject length (log),0.024929555240992503
+Lexical diversity,0.5000225533990633

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {% include '_head.html' %}
+  <title>Phishing Hook - History &amp; audit log</title>
+</head>
+<body>
+{% set active = 'history' %}
+{% include '_nav.html' %}
+{% macro pager() %}
+  {% if pages > 1 %}
+  <nav class="pager" aria-label="Pages">
+    {% set base = '?tab=' ~ tab ~ '&tier=' ~ tier ~ '&q=' ~ q|urlencode ~ '&action=' ~ action ~ '&outcome=' ~ outcome %}
+    {% if page > 1 %}<a class="btn ghost small" href="{{ base }}&page={{ page - 1 }}">← Newer</a>{% endif %}
+    <span class="hint">Page {{ page }} of {{ pages }} · {{ "{:,}".format(total) }} rows</span>
+    {% if page < pages %}<a class="btn ghost small" href="{{ base }}&page={{ page + 1 }}">Older →</a>{% endif %}
+  </nav>
+  {% endif %}
+{% endmacro %}
+<main class="page">
+  <section class="hero" style="padding-bottom:20px">
+    <span class="badge reveal">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg>
+      Stored only on this computer
+    </span>
+    <h1 class="reveal">History, audit log<br>&amp; analyst feedback.</h1>
+    <p class="lead reveal">Every analysis is recorded for incident follow-up, every security-relevant action is written to a tamper-evident log,
+      and analyst corrections become new training data.</p>
+  </section>
+
+  <section class="section">
+    <div class="metrics">
+      <div class="tile"><div class="v">{{ "{:,}".format(stats.total) }}</div><div class="k">Emails analysed</div></div>
+      <div class="tile"><div class="v">{{ stats.today }}</div><div class="k">Today</div></div>
+      <div class="tile"><div class="v" style="color:var(--critical)">{{ stats.tiers.get('CRITICAL', 0) + stats.tiers.get('HIGH', 0) }}</div><div class="k">CRITICAL + HIGH</div></div>
+      <div class="tile"><div class="v">{{ stats.reviewed }}</div><div class="k">Reviewed by an analyst</div></div>
+      <div class="tile"><div class="v">{{ ("%.0f"|format(stats.confirmed_accuracy * 100) ~ "%") if stats.confirmed_accuracy is not none else "-" }}</div><div class="k">Analyst-confirmed accuracy</div></div>
+      <div class="tile"><div class="v">{{ stats.feedback.get('false_positive', 0) }} / {{ stats.feedback.get('false_negative', 0) }}</div><div class="k">False alarms / missed attacks reported</div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="tabs big">
+      <a class="tab {{ 'active' if tab == 'analyses' else '' }}" href="?tab=analyses">Analyses</a>
+      <a class="tab {{ 'active' if tab == 'audit' else '' }}" href="?tab=audit">Audit log</a>
+      <a class="tab {{ 'active' if tab == 'feedback' else '' }}" href="?tab=feedback">Analyst feedback</a>
+    </div>
+
+    {% if tab == 'analyses' %}
+    <div class="card">
+      <form class="filterbar" method="get">
+        <input type="hidden" name="tab" value="analyses">
+        <select name="tier" class="small-select" aria-label="Risk tier">
+          <option value="">All tiers</option>
+          {% for t in ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] %}<option {{ 'selected' if tier == t else '' }}>{{ t }}</option>{% endfor %}
+        </select>
+        <input name="q" value="{{ q }}" placeholder="Search subject, sender or category" aria-label="Search">
+        <button class="btn ghost small" type="submit">Filter</button>
+        <span class="spacer"></span>
+        <a class="btn ghost small" href="/api/history.csv?tier={{ tier }}&q={{ q|urlencode }}">Export CSV</a>
+        <button class="btn ghost small danger" id="clearHistory" type="button">Clear history</button>
+      </form>
+      <p class="hint" id="clearStatus" hidden></p>
+      <div class="tablecard">
+      <table class="results">
+        <tr><th class="num">#</th><th>When</th><th>Risk</th><th>Email</th><th>Category</th><th>Source</th><th>Feedback</th><th></th></tr>
+        {% for r in rows %}
+        <tr>
+          <td class="num">{{ r.id }}</td>
+          <td class="nowrap">{{ r.ts[5:16] }}</td>
+          <td><span class="tier-pill tp-{{ r.risk_tier }}">{{ r.risk_tier }}</span><div class="prob">{{ "%.1f"|format(r.probability * 100) }}%</div></td>
+          <td class="emailcell"><b>{{ r.subject or '(no subject)' }}</b><span>{{ r.sender }}</span></td>
+          <td>{{ r.threat_category }}</td>
+          <td><span class="flagchip">{{ r.channel }}</span><div class="hint small-hint">{{ r.actor }}</div></td>
+          <td>{% if r.feedback == 'correct' %}<span class="ok">✓ confirmed</span>{% elif r.feedback == 'false_positive' %}<span class="warn">false alarm</span>{% elif r.feedback == 'false_negative' %}<span class="bad-ink">missed</span>{% else %}<span class="hint">-</span>{% endif %}</td>
+          <td class="nowrap"><a class="btn ghost small" href="/incident/{{ r.id }}" target="_blank" rel="noopener">Report</a>
+            <a class="btn ghost small" href="/api/history/{{ r.id }}.json" title="Download JSON">JSON</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="hint">Nothing here yet. Analyse an email on the <a href="/">Analyzer</a> or run a <a href="/batch">batch scan</a>.</td></tr>
+        {% endfor %}
+      </table>
+      </div>
+      {{ pager() }}
+      <p class="hint">Privacy: the history keeps the sender, subject and verdict, but not the email body (only its SHA-256 fingerprint).
+        Clearing the history does not touch the audit log.</p>
+    </div>
+
+    {% elif tab == 'audit' %}
+    <div class="card">
+      <form class="filterbar" method="get">
+        <input type="hidden" name="tab" value="audit">
+        <select name="action" class="small-select" aria-label="Action">
+          <option value="">All actions</option>
+          {% for a in actions %}<option {{ 'selected' if action == a else '' }}>{{ a }}</option>{% endfor %}
+        </select>
+        <select name="outcome" class="small-select" aria-label="Outcome">
+          <option value="">All outcomes</option>
+          {% for o in ['ok', 'denied', 'error'] %}<option {{ 'selected' if outcome == o else '' }}>{{ o }}</option>{% endfor %}
+        </select>
+        <button class="btn ghost small" type="submit">Filter</button>
+        <span class="spacer"></span>
+        <button class="btn accent small" id="verifyChain" type="button">Verify integrity</button>
+        <a class="btn ghost small" href="/api/audit.csv">Export CSV</a>
+      </form>
+      <div id="chainStatus" hidden></div>
+      <div class="tablecard">
+      <table class="results">
+        <tr><th class="num">#</th><th>When</th><th>Who</th><th>IP</th><th>Action</th><th>Result</th><th>Details</th><th>Hash</th></tr>
+        {% for r in rows %}
+        <tr>
+          <td class="num">{{ r.id }}</td>
+          <td class="nowrap">{{ r.ts[5:] }}</td>
+          <td>{{ r.actor }}</td>
+          <td>{% if r.ip %}<code>{{ r.ip }}</code>{% else %}<span class="hint">-</span>{% endif %}</td>
+          <td><span class="flagchip">{{ r.action }}</span></td>
+          <td>{% if r.outcome == 'ok' %}<span class="sev sev-low">ok</span>{% elif r.outcome == 'denied' %}<span class="sev sev-high">denied</span>{% else %}<span class="sev sev-medium">{{ r.outcome }}</span>{% endif %}</td>
+          <td class="detail">{{ r.detail }}</td>
+          <td><code class="hash" title="{{ r.row_hash }}">{{ r.row_hash[:10] }}…</code></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="hint">No events.</td></tr>
+        {% endfor %}
+      </table>
+      </div>
+      {{ pager() }}
+      <p class="hint">Tamper-evident: each entry stores the SHA-256 hash of its own content plus the previous entry's hash.
+        Changing or deleting any past entry breaks the chain, and <b>Verify integrity</b> shows the first entry that no longer matches.
+        The app has no button to delete audit entries.</p>
+    </div>
+
+    {% else %}
+    <div class="card">
+      <div class="filterbar">
+        <p class="hint" style="margin:0">Corrections that analysts submit from the Analyzer. Emails kept with their text are added to the
+          <b>training split</b> (never the test split) the next time <code>retrain_model.bat</code> runs.</p>
+        <span class="spacer"></span>
+        <a class="btn ghost small" href="/api/feedback.csv">Export CSV</a>
+      </div>
+      <div class="tablecard">
+      <table class="results">
+        <tr><th class="num">#</th><th>When</th><th>Analysis</th><th>Email</th><th>Model said</th><th>Analyst says</th><th>Outcome</th><th>For retraining</th></tr>
+        {% for r in rows %}
+        <tr>
+          <td class="num">{{ r.id }}</td>
+          <td class="nowrap">{{ r.ts[5:16] }}</td>
+          <td>{% if r.analysis_id %}<a href="/incident/{{ r.analysis_id }}" target="_blank" rel="noopener">#{{ r.analysis_id }}</a>{% else %}-{% endif %}</td>
+          <td class="emailcell"><b>{{ r.subject or '(not kept)' }}</b><span>{{ r.sender }}</span></td>
+          <td>{{ r.model_verdict }}{% if r.model_probability is not none %} <span class="hint">({{ "%.0f"|format(r.model_probability * 100) }}%)</span>{% endif %}</td>
+          <td>{{ 'phishing' if r.true_label == 1 else 'legitimate' }}</td>
+          <td>{% if r.outcome == 'correct' %}<span class="ok">✓ correct</span>{% elif r.outcome == 'false_positive' %}<span class="warn">false alarm</span>{% else %}<span class="bad-ink">missed attack</span>{% endif %}</td>
+          <td>{{ 'yes (%s chars)'|format(r.body_chars) if r.body_chars else 'no' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="hint">No feedback yet. After an analysis, use the <b>Analyst feedback</b> buttons on the Analyzer.</td></tr>
+        {% endfor %}
+      </table>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+</main>
+{% include '_footer.html' %}
+<script src="{{ url_for('static', filename='particles.js') }}"></script>
+<script src="{{ url_for('static', filename='common.js') }}"></script>
+<script>
+(function () {
+  const { $, esc, post, toast, ok, fail, toastAfterReload } = window.PH;
+  const clear = $("clearHistory");
+  if (clear) {
+    async function doClear() {
+      clear.disabled = true;
+      try {
+        const r = await post("/api/history/clear");
+        $("clearStatus").hidden = false;
+        $("clearStatus").innerHTML = `<span class="ok">Deleted ${r.deleted} analyses.</span> The audit log recorded this action.`;
+        toastAfterReload({ type: "success", title: "History cleared", message: `${r.deleted} analyses deleted. The audit log recorded this action.` });
+        location.reload();
+      } catch (e) {
+        fail("History not cleared", e);
+        clear.disabled = false;
+      }
+    }
+    clear.addEventListener("click", () => toast({
+      type: "warning", title: "Delete all analyses?",
+      message: "Every saved analysis will be removed from History. The audit log and analyst feedback are kept. Close this box to cancel.",
+      action: { label: "Delete all analyses", danger: true, onClick: doClear },
+    }));
+  }
+  const verify = $("verifyChain");
+  if (verify) verify.addEventListener("click", async () => {
+    let r;
+    try {
+      const resp = await fetch("/api/audit/verify");
+      if (!resp.ok) throw new Error(`The server answered HTTP ${resp.status}.`);
+      r = await resp.json();
+    } catch (e) { fail("Audit check failed", e); return; }
+    const box = $("chainStatus"); box.hidden = false;
+    box.className = r.ok ? "chain ok-box" : "chain bad-box";
+    box.innerHTML = r.ok
+      ? `<b>Chain intact.</b> All ${r.rows} entries match their hashes: no entry has been changed or removed.`
+      : `<b>Chain broken at entry #${esc(r.first_bad_id)}.</b> That entry (or the one before it) was changed or deleted outside the app. Treat the log after this point as untrustworthy.`;
+    if (r.ok) ok("Audit log verified", `All ${r.rows} entries match their hashes. Nothing was changed or removed.`);
+    else fail("Audit log tampered", `The hash chain breaks at entry #${r.first_bad_id}. Treat the log after this point as untrustworthy.`);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+category,n,detection_rate
+Credential Harvesting,347,0.9740634005763689
+Prize / Lottery Scam,68,0.9852941176470589
+Bulk Marketing / Other Spam,4136,0.9862185686653772
+Counterfeit Goods / Software,658,0.9954407294832827
+Financial / Investment Scam,377,0.9973474801061007
+Malware Delivery Lure,965,0.9979274611398964
+Advance-Fee Fraud (419),600,0.9983333333333333
+Pharma / Adult Spam,1370,0.9992700729927008

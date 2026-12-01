@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {% include '_head.html' %}
+  <title>Phishing Hook - AI Phishing Threat Analyzer</title>
+</head>
+<body>
+{% set active = 'analyzer' %}
+{% include '_nav.html' %}
+{% set fm = metrics.get('final_model', {}) %}
+<main class="page">
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <h1 class="reveal">Hook the phish<br>before it hooks you.</h1>
+    <p class="sub reveal">Verdict, risk tier and response plan in one click</p>
+    <p class="lead reveal">Paste an email or drop in the original <b>.eml</b> file. Phishing Hook scores it with a machine-learning model trained on {{ "{:,}".format(meta.n_train) }} real emails, checks the headers and attachments, explains why, and tells you what to do next.</p>
+    <div class="cta reveal">
+      <a class="btn primary" href="#workspace">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>
+        Analyze an email
+      </a>
+      <a class="btn ghost" href="/batch">Scan many emails</a>
+    </div>
+    <div class="stats reveal">
+      <div class="stat"><div class="v">{{ "%.1f"|format(fm.get('recall', 0) * 100) }}%</div><div class="k">Attacks detected (test set)</div></div>
+      <div class="stat"><div class="v">{{ "%.1f"|format(fm.get('fpr', 0) * 100) }}%</div><div class="k">False-alarm rate</div></div>
+      <div class="stat"><div class="v">{{ "%.3f"|format(fm.get('roc_auc', 0)) }}</div><div class="k">ROC-AUC</div></div>
+      <div class="stat"><div class="v">9</div><div class="k">Threat categories mapped to ATT&amp;CK</div></div>
+    </div>
+  </section>
+
+  <!-- ================= WORKSPACE ================= -->
+  <section class="workspace" id="workspace">
+    <div class="frame">
+      <div class="frame-inner">
+        <div class="framebar">
+          <div class="left"><span class="lights"><i></i><i></i><i></i></span>Analyzer workspace</div>
+          <div class="right">
+            <span class="chip"><span class="dot"></span>{{ meta.name.split(' (')[0] }} · threshold {{ meta.threshold }}</span>
+            <button type="button" class="chip chip-btn" id="aiStatus" title="Set up or change the AI analyst (LLM)">
+              <span class="dot off" id="aiDot"></span><span id="aiStatusText">AI analyst · checking…</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="grid">
+          <!-- input -->
+          <section>
+            <div class="card">
+              <h2>Email to analyze</h2>
+              <div class="segmented" role="tablist" aria-label="Input method">
+                <button type="button" class="seg active" data-mode="paste" role="tab" aria-selected="true">Paste text</button>
+                <button type="button" class="seg" data-mode="file" role="tab" aria-selected="false">Upload .eml file</button>
+              </div>
+
+              <div id="pasteMode">
+                <label for="sample">Load a demo email</label>
+                <select id="sample">
+                  <option value="">Choose a sample or paste your own</option>
+                  {% for s in samples %}<option value="{{ loop.index0 }}">{{ s.name }}</option>{% endfor %}
+                </select>
+                <label for="sender">From (optional)</label>
+                <input id="sender" placeholder='"Support" <service@example-security.com>'>
+                <label for="subject">Subject</label>
+                <input id="subject" placeholder="Email subject">
+                <label for="body">Body</label>
+                <textarea id="body" placeholder="Paste the email body here..."></textarea>
+                <div class="btns">
+                  <button class="btn accent" id="analyzeBtn" type="button">Analyze with ML model</button>
+                  <button class="btn ghost" id="llmBtn" type="button">Ask AI analyst</button>
+                  <button class="btn ghost gear" id="aiSettingsBtn" type="button" title="AI analyst settings" aria-label="AI analyst settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button>
+                  <button class="btn ghost" id="clearBtn" type="button">Clear</button>
+                </div>
+              </div>
+
+              <div id="fileMode" hidden>
+                <label class="dropzone" id="dropzone" for="emlFile">
+                  <input id="emlFile" type="file" accept=".eml,message/rfc822,.txt" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 15V4m0 0-4 4m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+                  <b>Drop an .eml file here</b>
+                  <span>or click to choose one · max 10 MB</span>
+                  <span class="dz-file" id="dzFile"></span>
+                </label>
+                <p class="hint">In Gmail: open the email → ⋮ → <b>Download message</b>. In Outlook: drag the email to your desktop or
+                  <b>File → Save As</b>. The full file includes the headers (SPF/DKIM/DMARC, Reply-To, route) and attachments.</p>
+                {% if demo_emls %}
+                <label>Or try a demo email file</label>
+                <div class="demo-list">
+                  {% for f in demo_emls %}<button type="button" class="chipbtn demo-eml" data-file="{{ f }}">{{ f[3:-4].replace('_', ' ')|capitalize|replace('Ceo ', 'CEO ') }}</button>{% endfor %}
+                </div>
+                {% endif %}
+                <div class="btns">
+                  <button class="btn accent" id="analyzeEmlBtn" type="button" disabled>Analyze email file</button>
+                </div>
+              </div>
+
+              <p class="hint">The ML model runs fully offline on this computer. The AI analyst sends a <b>redacted</b> copy
+                (no e-mail addresses, phone/account numbers or URL paths) to the provider chosen in <b>AI analyst settings</b> (the ⚙ button).
+                Every analysis is logged in the history (without the email body).</p>
+            </div>
+            <div class="card">
+              <h2>Model in use</h2>
+              <dl class="kv">
+                <dt>Classifier</dt><dd>{{ meta.name }}</dd>
+                <dt>Trained on</dt><dd>{{ "{:,}".format(meta.n_train) }} emails · 6 corpora{% if meta.analyst_feedback_rows %} + {{ meta.analyst_feedback_rows }} analyst labels{% endif %}</dd>
+                <dt>Test F1 / ROC-AUC</dt><dd>{{ "%.4f"|format(meta.test_f1) }} / {{ "%.4f"|format(meta.test_auc) }}</dd>
+                <dt>Decision threshold</dt><dd>{{ meta.threshold }}</dd>
+                <dt>Extra layers</dt><dd>Header &amp; attachment rules · paragraph scan · anomaly score</dd>
+              </dl>
+            </div>
+          </section>
+          <!-- output -->
+          <section id="results" aria-live="polite">
+            <div class="card empty" id="emptyState">
+              <div class="ring">{% with logo_class='empty-logo' %}{% include '_logo.html' %}{% endwith %}</div>
+              <p>Load a demo email, paste one or upload an .eml file, then click <b style="color:var(--ink)">Analyze</b>.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{% include '_footer.html' %}
+
+<!-- ================= SETTINGS MODAL ================= -->
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="card">
+    <h2 id="settingsTitle">AI analyst settings</h2>
+    <p class="modal-lead">The AI analyst (an LLM) explains an email in plain language next to the ML verdict. It needs an API key
+      from one provider. The ML model works without it.</p>
+    <p class="hint" style="margin-top:0">Keys entered here stay in this program's memory only and are discarded when it stops.
+      Free Gemini key: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a></p>
+    <label for="provider">Provider</label>
+    <select id="provider">
+      <option value="gemini">Google Gemini</option>
+      <option value="openai">OpenAI</option>
+      <option value="anthropic">Anthropic Claude</option>
+    </select>
+    <label for="model">Model</label>
+    <input id="model" placeholder="default for provider">
+    <label for="apikey">API key</label>
+    <input id="apikey" type="password" placeholder="paste your API key">
+    <p class="keystate" id="keyStatus"></p>
+    <div class="btns">
+      <button class="btn accent" id="saveSettings" type="button">Save</button>
+      <button class="btn ghost" id="closeSettings" type="button">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>window.SAMPLES = {{ samples|tojson }};</script>
+<script src="{{ url_for('static', filename='particles.js') }}"></script>
+<script src="{{ url_for('static', filename='common.js') }}"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

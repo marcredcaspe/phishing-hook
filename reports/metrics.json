@@ -1,0 +1,486 @@
+{
+  "n_total": 81837,
+  "n_train": 65469,
+  "n_test": 16368,
+  "cross_validation": [
+    {
+      "model": "Naive Bayes (word TF-IDF)",
+      "accuracy_mean": 0.9749805153113213,
+      "accuracy_std": 0.0015490448225822112,
+      "precision_mean": 0.9930092104196551,
+      "precision_std": 0.0005096785253135181,
+      "recall_mean": 0.9586854714628192,
+      "recall_std": 0.002743437430854274,
+      "f1_mean": 0.9755441244615269,
+      "f1_std": 0.0015436438670645254,
+      "roc_auc_mean": 0.998220382573322,
+      "roc_auc_std": 0.00030776396692041403
+    },
+    {
+      "model": "Logistic Regression (word TF-IDF)",
+      "accuracy_mean": 0.989078791310827,
+      "accuracy_std": 0.0006482358967380165,
+      "precision_mean": 0.9884371258194857,
+      "precision_std": 0.001417436868792331,
+      "recall_mean": 0.9906103156408271,
+      "recall_std": 0.0008619321005077073,
+      "f1_mean": 0.989521722063038,
+      "f1_std": 0.0006173490242249168,
+      "roc_auc_mean": 0.9992942650829167,
+      "roc_auc_std": 0.0001136806629600061
+    },
+    {
+      "model": "Linear SVM (word TF-IDF)",
+      "accuracy_mean": 0.9904993125806267,
+      "accuracy_std": 0.0004634964711472574,
+      "precision_mean": 0.9902435388334304,
+      "precision_std": 0.0013248596318735466,
+      "recall_mean": 0.9915199486727693,
+      "recall_std": 0.0008454114175979713,
+      "f1_mean": 0.9908804908959306,
+      "f1_std": 0.00043982218338335996,
+      "roc_auc_mean": 0.9994018651070536,
+      "roc_auc_std": 0.0001146620015061071
+    },
+    {
+      "model": "Random Forest (security features)",
+      "accuracy_mean": 0.9498846947634814,
+      "accuracy_std": 0.001700606549104345,
+      "precision_mean": 0.9572473963955765,
+      "precision_std": 0.0020376362334507013,
+      "recall_mean": 0.9459800335553055,
+      "recall_std": 0.002805980598889845,
+      "f1_mean": 0.9515776285128041,
+      "f1_std": 0.0016678613581662864,
+      "roc_auc_mean": 0.9900668061444806,
+      "roc_auc_std": 0.0004972570437913534
+    },
+    {
+      "model": "Phishing Hook LR (word TF-IDF + security features)",
+      "accuracy_mean": 0.9886663770177628,
+      "accuracy_std": 0.000761327811679223,
+      "precision_mean": 0.9879406958525777,
+      "precision_std": 0.0010348869784205976,
+      "recall_mean": 0.9903168754939541,
+      "recall_std": 0.0010981980048209634,
+      "f1_mean": 0.9891268708192247,
+      "f1_std": 0.0007314685008410492,
+      "roc_auc_mean": 0.9992079665958604,
+      "roc_auc_std": 0.00012652281716613064
+    }
+  ],
+  "threshold_search_oof_f1": {
+    "0.2": 0.9810563400617979,
+    "0.21": 0.9817908549627146,
+    "0.22": 0.9825271927794492,
+    "0.23": 0.9831077657957589,
+    "0.24": 0.9835600168020974,
+    "0.25": 0.9840280595976578,
+    "0.26": 0.9846693837295314,
+    "0.27": 0.9851101500595013,
+    "0.28": 0.985508088171231,
+    "0.29": 0.9858786610878661,
+    "0.3": 0.9863073434502005,
+    "0.31": 0.9866484379545057,
+    "0.32": 0.9868901596170355,
+    "0.33": 0.987146454721458,
+    "0.34": 0.9874033406631814,
+    "0.35": 0.9876316594554434,
+    "0.36": 0.9878313586615952,
+    "0.37": 0.9878857675991661,
+    "0.38": 0.988026310032523,
+    "0.39": 0.9882112634957689,
+    "0.4": 0.9883369582670384,
+    "0.41": 0.9883748101413716,
+    "0.42": 0.9885161591958389,
+    "0.43": 0.9885269142514725,
+    "0.44": 0.9886832178261251,
+    "0.45": 0.9886792452830189,
+    "0.46": 0.9887193293048707,
+    "0.47": 0.9888318037442,
+    "0.48": 0.9890039093957275,
+    "0.49": 0.9891313900688443,
+    "0.5": 0.9891269306292313,
+    "0.51": 0.9892841960215195,
+    "0.52": 0.9893403322531927,
+    "0.53": 0.9894091415830546,
+    "0.54": 0.9893173680812349,
+    "0.55": 0.9892694097441392,
+    "0.56": 0.989178474414507,
+    "0.57": 0.9891743415737599,
+    "0.58": 0.9891837874379097,
+    "0.59": 0.9890481440646821,
+    "0.6": 0.9890446009734865,
+    "0.61": 0.9890552825914266,
+    "0.62": 0.9889915817978454,
+    "0.63": 0.9888249238062987,
+    "0.64": 0.988659125721692,
+    "0.65": 0.9883892261448695,
+    "0.66": 0.9882224613434354,
+    "0.67": 0.9881294698812947,
+    "0.68": 0.9878863887864257,
+    "0.69": 0.9876000118095125,
+    "0.7": 0.9874337354734868,
+    "0.71": 0.9869976359338062,
+    "0.72": 0.9867987286569592,
+    "0.73": 0.9864521090930604,
+    "0.74": 0.9860589018795324,
+    "0.75": 0.9857257085319987,
+    "0.76": 0.985362962962963,
+    "0.77": 0.9849374369922315,
+    "0.78": 0.9844496542718937,
+    "0.79": 0.9838874946167897,
+    "0.8": 0.9832513486602565,
+    "0.81": 0.9825365186088716
+  },
+  "threshold": 0.53,
+  "comparison": [
+    {
+      "model": "Naive Bayes (word TF-IDF)",
+      "accuracy": 0.9737292277614858,
+      "precision": 0.9929328621908127,
+      "recall": 0.9563431522121817,
+      "f1": 0.9742945958871353,
+      "roc_auc": 0.9982788420371551,
+      "pr_auc": 0.9983870673245492,
+      "fpr": 0.007391359755320505,
+      "fnr": 0.04365684778781833,
+      "tp": 8149,
+      "fp": 58,
+      "tn": 7789,
+      "fn": 372
+    },
+    {
+      "model": "Logistic Regression (word TF-IDF)",
+      "accuracy": 0.9916911045943304,
+      "precision": 0.9907526629989465,
+      "recall": 0.9933106442905763,
+      "f1": 0.9920300046882325,
+      "roc_auc": 0.9994546565642732,
+      "pr_auc": 0.9995152072918809,
+      "fpr": 0.01006754173569517,
+      "fnr": 0.006689355709423777,
+      "tp": 8464,
+      "fp": 79,
+      "tn": 7768,
+      "fn": 57
+    },
+    {
+      "model": "Linear SVM (word TF-IDF)",
+      "accuracy": 0.9933406647116324,
+      "precision": 0.9922752808988764,
+      "recall": 0.9949536439385048,
+      "f1": 0.9936126574860826,
+      "roc_auc": 0.9995429548213084,
+      "pr_auc": 0.9995825154272613,
+      "fpr": 0.008410857652606091,
+      "fnr": 0.005046356061495129,
+      "tp": 8478,
+      "fp": 66,
+      "tn": 7781,
+      "fn": 43
+    },
+    {
+      "model": "Random Forest (security features)",
+      "accuracy": 0.9512463343108505,
+      "precision": 0.9580120982089906,
+      "recall": 0.94789343973712,
+      "f1": 0.9529259084473808,
+      "roc_auc": 0.9902371799762105,
+      "pr_auc": 0.9916716364849347,
+      "fpr": 0.045112781954887216,
+      "fnr": 0.05210656026287994,
+      "tp": 8077,
+      "fp": 354,
+      "tn": 7493,
+      "fn": 444
+    },
+    {
+      "model": "Phishing Hook LR (word TF-IDF + security features)",
+      "accuracy": 0.990163734115347,
+      "precision": 0.9899203000468824,
+      "recall": 0.9911982161718108,
+      "f1": 0.9905588459508591,
+      "roc_auc": 0.9992479692485167,
+      "pr_auc": 0.9993453845576692,
+      "fpr": 0.010959602395820058,
+      "fnr": 0.00880178382818918,
+      "tp": 8446,
+      "fp": 86,
+      "tn": 7761,
+      "fn": 75
+    }
+  ],
+  "final_model": {
+    "accuracy": 0.990163734115347,
+    "precision": 0.9899203000468824,
+    "recall": 0.9911982161718108,
+    "f1": 0.9905588459508591,
+    "roc_auc": 0.9992479692485167,
+    "pr_auc": 0.9993453845576692,
+    "fpr": 0.010959602395820058,
+    "fnr": 0.00880178382818918,
+    "tp": 8446,
+    "fp": 86,
+    "tn": 7761,
+    "fn": 75
+  },
+  "per_source": [
+    {
+      "source": "CEAS_08",
+      "n": 7793,
+      "recall": 0.9988465974625144,
+      "fpr": 0.009832272990167727,
+      "accuracy": 0.9949955087899397
+    },
+    {
+      "source": "Enron",
+      "n": 5876,
+      "recall": 0.984560143626571,
+      "fpr": 0.010029116790682626,
+      "accuracy": 0.9874063989108237
+    },
+    {
+      "source": "SpamAssassin",
+      "n": 1160,
+      "recall": 0.9912280701754386,
+      "fpr": 0.017114914425427872,
+      "accuracy": 0.9853448275862069
+    },
+    {
+      "source": "Ling",
+      "n": 572,
+      "recall": 0.9021739130434783,
+      "fpr": 0.014583333333333334,
+      "accuracy": 0.972027972027972
+    },
+    {
+      "source": "Nazario",
+      "n": 309,
+      "recall": 0.9546925566343042,
+      "fpr": NaN,
+      "accuracy": 0.9546925566343042
+    },
+    {
+      "source": "Nigerian_Fraud",
+      "n": 658,
+      "recall": 0.9984802431610942,
+      "fpr": NaN,
+      "accuracy": 0.9984802431610942
+    }
+  ],
+  "per_category": [
+    {
+      "category": "Credential Harvesting",
+      "n": 347,
+      "detection_rate": 0.9740634005763689
+    },
+    {
+      "category": "Prize / Lottery Scam",
+      "n": 68,
+      "detection_rate": 0.9852941176470589
+    },
+    {
+      "category": "Bulk Marketing / Other Spam",
+      "n": 4136,
+      "detection_rate": 0.9862185686653772
+    },
+    {
+      "category": "Counterfeit Goods / Software",
+      "n": 658,
+      "detection_rate": 0.9954407294832827
+    },
+    {
+      "category": "Financial / Investment Scam",
+      "n": 377,
+      "detection_rate": 0.9973474801061007
+    },
+    {
+      "category": "Malware Delivery Lure",
+      "n": 965,
+      "detection_rate": 0.9979274611398964
+    },
+    {
+      "category": "Advance-Fee Fraud (419)",
+      "n": 600,
+      "detection_rate": 0.9983333333333333
+    },
+    {
+      "category": "Pharma / Adult Spam",
+      "n": 1370,
+      "detection_rate": 0.9992700729927008
+    }
+  ],
+  "risk_tiers": {
+    "LOW": {
+      "Legitimate": 7664,
+      "Phishing": 28
+    },
+    "MEDIUM": {
+      "Legitimate": 121,
+      "Phishing": 73
+    },
+    "HIGH": {
+      "Legitimate": 48,
+      "Phishing": 328
+    },
+    "CRITICAL": {
+      "Legitimate": 14,
+      "Phishing": 8092
+    }
+  },
+  "robustness": [
+    {
+      "attack": "No attack",
+      "Phishing Hook (blocking decision)": 0.9915,
+      "Phishing Hook + paragraph warning layer": 0.992,
+      "Adversarially-trained alternative": 0.9875
+    },
+    {
+      "attack": "Keyword obfuscation",
+      "Phishing Hook (blocking decision)": 0.996,
+      "Phishing Hook + paragraph warning layer": 0.9965,
+      "Adversarially-trained alternative": 0.9955
+    },
+    {
+      "attack": "Good-word padding (x1)",
+      "Phishing Hook (blocking decision)": 0.629,
+      "Phishing Hook + paragraph warning layer": 0.955,
+      "Adversarially-trained alternative": 0.9255
+    },
+    {
+      "attack": "Good-word padding (x3)",
+      "Phishing Hook (blocking decision)": 0.2595,
+      "Phishing Hook + paragraph warning layer": 0.9535,
+      "Adversarially-trained alternative": 0.782
+    }
+  ],
+  "robustness_fpr": {
+    "test": "False-positive rate on 3,000 clean legitimate emails",
+    "Phishing Hook (blocking decision)": 0.010666666666666666,
+    "Phishing Hook + paragraph warning layer": 0.04066666666666666,
+    "Adversarially-trained alternative": 0.017
+  },
+  "anomaly_detector": {
+    "roc_auc": 0.7656707982244693,
+    "threshold_95pct_legit": 0.5046490035199782,
+    "recall_at_5pct_legit_flag": 0.2113601689942495,
+    "fpr_at_5pct_legit_flag": 0.04804383840958328,
+    "score_range": [
+      0.34164317304054503,
+      0.6058125655262647
+    ]
+  },
+  "leave_one_corpus_out": [
+    {
+      "model": "Phishing Hook (final)",
+      "held_out_corpus": "CEAS_08",
+      "n": 38964,
+      "recall": 0.8285964750392175,
+      "fpr": 0.09438982070561018,
+      "f1": 0.8704228765297468
+    },
+    {
+      "model": "Phishing Hook (final)",
+      "held_out_corpus": "Enron",
+      "n": 29381,
+      "recall": 0.8695246301881373,
+      "fpr": 0.18414752507279197,
+      "f1": 0.8385443717322807
+    },
+    {
+      "model": "Phishing Hook (final)",
+      "held_out_corpus": "SpamAssassin",
+      "n": 5797,
+      "recall": 0.9548916227299356,
+      "fpr": 0.07139364303178485,
+      "f1": 0.8983190961697437
+    },
+    {
+      "model": "Phishing Hook (final)",
+      "held_out_corpus": "Ling",
+      "n": 2859,
+      "recall": 0.8842794759825328,
+      "fpr": 0.05081216159933361,
+      "f1": 0.8223350253807107
+    },
+    {
+      "model": "Phishing Hook (final)",
+      "held_out_corpus": "Nazario",
+      "n": 1546,
+      "recall": 0.5077619663648124,
+      "fpr": NaN,
+      "f1": NaN
+    },
+    {
+      "model": "Phishing Hook (final)",
+      "held_out_corpus": "Nigerian_Fraud",
+      "n": 3290,
+      "recall": 0.9945288753799392,
+      "fpr": NaN,
+      "f1": NaN
+    },
+    {
+      "model": "Naive Bayes baseline",
+      "held_out_corpus": "CEAS_08",
+      "n": 38964,
+      "recall": 0.9576912429639199,
+      "fpr": 0.07183342972816657,
+      "f1": 0.9505644219540678
+    },
+    {
+      "model": "Naive Bayes baseline",
+      "held_out_corpus": "Enron",
+      "n": 29381,
+      "recall": 0.5722389774522476,
+      "fpr": 0.024005176318343577,
+      "f1": 0.715799874247732
+    },
+    {
+      "model": "Naive Bayes baseline",
+      "held_out_corpus": "SpamAssassin",
+      "n": 5797,
+      "recall": 0.8324545987111892,
+      "fpr": 0.029339853300733496,
+      "f1": 0.875
+    },
+    {
+      "model": "Naive Bayes baseline",
+      "held_out_corpus": "Ling",
+      "n": 2859,
+      "recall": 0.6331877729257642,
+      "fpr": 0.014577259475218658,
+      "f1": 0.7407407407407407
+    },
+    {
+      "model": "Naive Bayes baseline",
+      "held_out_corpus": "Nazario",
+      "n": 1546,
+      "recall": 0.34670116429495473,
+      "fpr": NaN,
+      "f1": NaN
+    },
+    {
+      "model": "Naive Bayes baseline",
+      "held_out_corpus": "Nigerian_Fraud",
+      "n": 3290,
+      "recall": 0.9699088145896656,
+      "fpr": NaN,
+      "f1": NaN
+    }
+  ],
+  "meta": {
+    "name": "Phishing Hook LR (word TF-IDF + security features)",
+    "threshold": 0.53,
+    "n_train": 65469,
+    "test_f1": 0.9905588459508591,
+    "test_auc": 0.9992479692485167,
+    "anomaly_range": [
+      0.34164317304054503,
+      0.6058125655262647
+    ],
+    "trained_at": "2026-11-16 02:26",
+    "adversarial_training": false,
+    "paragraph_alert": 0.9
+  }
+}

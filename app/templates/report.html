@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {% include '_head.html' %}
+  <title>Phishing Hook - Model report</title>
+</head>
+<body>
+{% set active = 'report' %}
+{% include '_nav.html' %}
+{% set fm = metrics.get('final_model', {}) %}
+{% set rt = metrics.get('risk_tiers', {}) %}
+{% set rob = metrics.get('robustness', []) %}
+{% set rfpr = metrics.get('robustness_fpr', {}) %}
+{% set ad = metrics.get('anomaly_detector', {}) %}
+{% set loco = metrics.get('leave_one_corpus_out', []) | selectattr('model', 'equalto', 'Phishing Hook (final)') | list %}
+{% set cats = metrics.get('per_category', []) | sort(attribute='detection_rate') %}
+{% set cv = metrics.get('cross_validation', []) | selectattr('model', 'equalto', meta.name) | list %}
+{% set legit_total = rt.values() | map(attribute='Legitimate') | sum %}
+{% set phish_total = rt.values() | map(attribute='Phishing') | sum %}
+{% macro robval(attack, col) %}{% for r in rob if r.attack == attack %}{{ "%.1f"|format(r[col] * 100) }}%{% endfor %}{% endmacro %}
+<main class="page">
+  <section class="hero" style="padding-bottom:20px">
+    <span class="badge reveal">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 13h12v1.5H2zM3 8h2.2v4H3zm4-3h2.2v7H7zm4-3h2.2v10H11z"/></svg>
+      Transparent model metrics
+    </span>
+    <h1 class="reveal">Numbers you can<br>re-run yourself.</h1>
+    <p class="lead reveal">Every value below comes from the held-out test set of {{ "{:,}".format(metrics.get('n_test', 0)) }} emails the model never saw during training,
+      or from the stress tests run by <code>python -m src.train</code>.</p>
+  </section>
+
+  <section class="section">
+    <div class="metrics">
+      <div class="tile reveal"><div class="v">{{ "%.2f"|format(fm.get('accuracy', 0) * 100) }}%</div><div class="k">Accuracy</div></div>
+      <div class="tile reveal"><div class="v">{{ "%.2f"|format(fm.get('precision', 0) * 100) }}%</div><div class="k">Precision</div></div>
+      <div class="tile reveal"><div class="v">{{ "%.2f"|format(fm.get('recall', 0) * 100) }}%</div><div class="k">Recall (detection rate)</div></div>
+      <div class="tile reveal"><div class="v">{{ "%.4f"|format(fm.get('f1', 0)) }}</div><div class="k">F1-score</div></div>
+      <div class="tile reveal"><div class="v">{{ "%.4f"|format(fm.get('roc_auc', 0)) }}</div><div class="k">ROC-AUC</div></div>
+      <div class="tile reveal"><div class="v">{{ "%.2f"|format(fm.get('fpr', 0) * 100) }}%</div><div class="k">False-positive rate</div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title"><h2>Strengths &amp; limitations</h2><p>What the numbers mean for a real mailbox</p></div>
+    <div class="api-grid even">
+      <div class="card sl strengths">
+        <h2>Strengths</h2>
+        <ul>
+          <li><b>Accurate on mail like its training data.</b> F1 {{ "%.4f"|format(fm.get('f1', 0)) }} on unseen test emails{% if cv %}, and
+            {{ "%.4f"|format(cv[0].get('f1_mean', cv[0].get('f1', 0))) }} in 5-fold cross-validation{% endif %}: the result is stable, not a lucky split.</li>
+          {% if cats %}<li><b>Every threat type is caught.</b> Detection ranges from {{ "%.1f"|format(cats[0].detection_rate * 100) }}% ({{ cats[0].category }})
+            to {{ "%.1f"|format(cats[-1].detection_rate * 100) }}% ({{ cats[-1].category }}).</li>{% endif %}
+          {% if legit_total and phish_total %}<li><b>Risk tiers separate cleanly.</b> {{ "%.1f"|format(rt.LOW.Legitimate / legit_total * 100) }}% of legitimate mail lands in LOW,
+            and {{ "%.1f"|format(rt.CRITICAL.Phishing / phish_total * 100) }}% of malicious mail lands in CRITICAL. Only {{ rt.CRITICAL.Legitimate }} legitimate emails out of {{ "{:,}".format(legit_total) }} would be blocked outright.</li>{% endif %}
+          {% if rob %}<li><b>Hard to fool with misspellings.</b> Keyword obfuscation (v-i-a-g-r-a) leaves detection at {{ robval('Keyword obfuscation', 'Phishing Hook (blocking decision)') }}.</li>
+          <li><b>Padding attacks are defended.</b> Three paragraphs of harmless text hide most phishing from the plain model, but the paragraph layer restores detection to {{ robval('Good-word padding (x3)', 'Phishing Hook + paragraph warning layer') }}.</li>{% endif %}
+          <li><b>Explainable.</b> Every verdict lists the words and indicators behind it, plus rule-based red flags in plain language.</li>
+        </ul>
+      </div>
+      <div class="card sl limits">
+        <h2>Limitations</h2>
+        <ul>
+          {% for r in loco if r.held_out_corpus == 'Nazario' %}<li><b>New attack styles are the main weakness.</b> Trained without the Nazario phishing corpus, the model caught only
+            {{ "%.1f"|format(r.recall * 100) }}% of it. Accuracy on familiar data overstates performance on tomorrow's campaigns, so the model needs regular retraining (the analyst-feedback loop exists for this).</li>{% endfor %}
+          {% for r in loco if r.held_out_corpus == 'Enron' %}<li><b>False alarms rise on unfamiliar legitimate mail.</b> On the held-out Enron corpus the false-positive rate was {{ "%.1f"|format(r.fpr * 100) }}%: a new organisation's normal mail looks unusual at first.</li>{% endfor %}
+          {% if rfpr %}<li><b>The padding defence has a cost.</b> The paragraph layer raises warning banners on clean mail from {{ "%.1f"|format(rfpr.get('Phishing Hook (blocking decision)', 0) * 100) }}% to {{ "%.1f"|format(rfpr.get('Phishing Hook + paragraph warning layer', 0) * 100) }}%, which is why it warns instead of blocking.</li>{% endif %}
+          {% if ad %}<li><b>Label-free detection is weak.</b> The Isolation Forest reaches ROC-AUC {{ "%.3f"|format(ad.roc_auc) }} and catches {{ "%.1f"|format(ad.recall_at_5pct_legit_flag * 100) }}% of attacks at a 5% alarm rate, so it is shown as supporting evidence only.</li>{% endif %}
+          <li><b>Old, English, text-only training data.</b> The corpora are mostly from the 2000s, in English, and contain no headers. Modern lures (QR codes, CEO gift-card fraud, Taglish SMS-style text) are under-represented.
+            The app's header and attachment rules cover part of this gap; they are rules, not learned.</li>
+        </ul>
+      </div>
+    </div>
+    {% if loco %}
+    <div class="card" style="margin-top:14px">
+      <h2>Generalisation test: train on five corpora, test on the sixth</h2>
+      <table>
+        <tr><th>Held-out corpus</th><th class="num">Emails</th><th class="num">Recall</th><th class="num">False-positive rate</th><th>Reading</th></tr>
+        {% for r in loco %}
+        <tr><td>{{ r.held_out_corpus.replace('_', ' ') }}</td><td class="num">{{ "{:,}".format(r.n) }}</td>
+          <td class="num">{{ "%.1f"|format(r.recall * 100) }}%</td>
+          <td class="num">{{ ("%.1f"|format(r.fpr * 100) ~ "%") if r.fpr == r.fpr and r.fpr is not none else "n/a (phishing only)" }}</td>
+          <td class="hint">{% if r.recall < 0.7 %}<span class="bad-ink">weak: unfamiliar attack style</span>{% elif r.fpr == r.fpr and r.fpr is not none and r.fpr > 0.1 %}<span class="warn">many false alarms</span>{% else %}<span class="ok">holds up</span>{% endif %}</td></tr>
+        {% endfor %}
+      </table>
+      <p class="hint">Compare with the normal test split, where recall is {{ "%.1f"|format(fm.get('recall', 0) * 100) }}%. The gap is the honest measure of how the model would do on a new organisation's mail on day one.</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="section">
+    <div class="section-title"><h2>Model comparison</h2><p>Test set · final model highlighted</p></div>
+    <div class="card" style="padding:8px 10px">
+      <table>
+        <tr><th>Model</th><th class="num">Accuracy</th><th class="num">Precision</th><th class="num">Recall</th><th class="num">F1</th><th class="num">ROC-AUC</th><th class="num">FPR</th></tr>
+        {% for m in metrics.get('comparison', []) %}
+        <tr class="{{ 'final' if m.model == meta.name else '' }}"><td>{{ m.model }}</td><td class="num">{{ "%.4f"|format(m.accuracy) }}</td><td class="num">{{ "%.4f"|format(m.precision) }}</td>
+            <td class="num">{{ "%.4f"|format(m.recall) }}</td><td class="num">{{ "%.4f"|format(m.f1) }}</td>
+            <td class="num">{{ "%.4f"|format(m.roc_auc) }}</td><td class="num">{{ "%.4f"|format(m.fpr) }}</td></tr>
+        {% endfor %}
+      </table>
+      <p class="hint" style="padding:0 12px">Linear SVM scores slightly higher F1 but gives no probabilities (needed for risk tiers) and was the least robust to padding attacks.
+        The final model trades a fraction of a point of F1 for risk scoring, robustness and explainability.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title"><h2>Figures</h2><p>Click a figure to open it full size</p></div>
+    <div class="figs">
+      {% for f in figures %}
+      <figure class="fig">
+        <a href="/figures/{{ f.name }}.png" target="_blank"><img src="/figures/{{ f.name }}.png" alt="Figure {{ f.num }}: {{ f.title }}" loading="lazy"></a>
+        <figcaption><b>Figure {{ f.num }}. {{ f.title }}</b>{% if f.caption %}<span>{{ f.caption }}</span>{% endif %}</figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+  </section>
+</main>
+{% include '_footer.html' %}
+<script src="{{ url_for('static', filename='particles.js') }}"></script>
+</body>
+</html>

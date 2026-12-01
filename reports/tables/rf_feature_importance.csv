@@ -1,0 +1,27 @@
+,0
+HTML markup,3.0344817111143284e-06
+URL shortener,4.209262266385447e-05
+Raw IP-address URL,0.0010015259822166705
+Threat / account suspension,0.0022022483580095243
+"High-risk TLD (.ru, .cn, .tk, ...)",0.002612892884912926
+Urgency language,0.005536573200923859
+Credential / login request,0.005626033073067718
+'@' inside URL,0.007202135043602416
+ALL-CAPS subject,0.009567728854865456
+Reward / prize language,0.00970946535686887
+Generic greeting ('Dear customer'),0.015762535044811128
+Distinct link domains,0.019397902304652444
+Money amounts,0.023855949376874127
+Subdomains in URL host,0.026611896798664818
+Contains a URL,0.02809216579491203
+Call to action ('click here'),0.029251743200158727
+Pharma / adult terms,0.047892176834465075
+Subject length (log),0.05449980733060242
+Exclamation marks,0.05651606203806101
+Financial lure terms,0.05797175263292937
+Digit ratio,0.07608220780852594
+Upper-case ratio,0.07714679669025337
+Subject starts with RE:/FW:,0.09058093725764096
+Body length (log),0.09154390761870368
+Lexical diversity,0.11500646774424142
+Work / reply-chain cues,0.1462839616656611

@@ -1,0 +1,5 @@
+{
+  "provider": "gemini",
+  "api_key": "PASTE-YOUR-API-KEY-HERE",
+  "model": "gemini-3.5-flash"
+}

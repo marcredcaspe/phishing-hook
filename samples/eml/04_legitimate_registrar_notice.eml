@@ -1,0 +1,45 @@
+Received: from mail.example-university.edu.ph (mail.example-university.edu.ph
+ [10.0.0.12]) by mx.example-university.edu.ph with ESMTPS; Thu, 26 Nov 2026
+ 10:00:03 +0800
+Authentication-Results: mx.example-university.edu.ph; spf=pass
+ smtp.mailfrom=example-university.edu.ph; dkim=pass
+ header.d=example-university.edu.ph; dmarc=pass
+ header.from=example-university.edu.ph
+From: "Office of the Registrar" <registrar@example-university.edu.ph>
+To: students@example-university.edu.ph
+Subject: Enrollment schedule for the 2nd semester, A.Y. 2026-2027
+Date: Thu, 26 Nov 2026 10:00:00 +0800
+Message-ID: <179610163195.508.13862832701071919058@example-university.edu.ph>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============8031697483135438462=="
+
+--===============8031697483135438462==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Good day, students!
+
+The enrollment for the 2nd semester of A.Y. 2026-2027 will run from January 5=
+ to January 16, 2027. Please check the attached schedule for your college and=
+ year level.
+
+Reminders:
+- Settle your clearance with your department before enlisting.
+- Bring your printed assessment form.
+- Enlistment is done in person at the Registrar's Office, Main Building, 8:00=
+ AM to 5:00 PM.
+
+For questions, visit the Registrar's Office or call local 104 during office h=
+ours.
+
+Office of the Registrar
+
+--===============8031697483135438462==
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="Enrollment_Schedule_2nd_Sem.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjQgZGVtbyBwbGFjZWhvbGRlcg==
+
+--===============8031697483135438462==--

@@ -1,0 +1,5 @@
+attack,Phishing Hook (blocking decision),Phishing Hook + paragraph warning layer,Adversarially-trained alternative
+No attack,0.9915,0.992,0.9875
+Keyword obfuscation,0.996,0.9965,0.9955
+Good-word padding (x1),0.629,0.955,0.9255
+Good-word padding (x3),0.2595,0.9535,0.782

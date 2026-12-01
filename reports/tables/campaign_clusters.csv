@@ -1,0 +1,11 @@
+cluster,size,top_terms,dominant_category,category_purity_%,dominant_source
+4,24378,"click, love, online, email, free, new, best, com, health, want, just",Bulk Marketing / Other Spam,70.2,Enron
+7,5788,"account, bank, money, dear, personal, details, till, summer, glad, use, work, think",Advance-Fee Fraud (419),50.0,Nigerian_Fraud
+8,2459,"price, adobe, pills, viagra, software, professional, windows, free, just, microsoft",Bulk Marketing / Other Spam,39.3,Enron
+3,2200,"replica, watches, rolex, classics, watch, looking, quality, philippe, patek, vacheron, brands",Counterfeit Goods / Software,99.9,CEAS_08
+5,1929,"size, penis, inches, gains, increase, just, manhood, thickness, short, herbal, breakthrough",Pharma / Adult Spam,87.7,CEAS_08
+9,1620,"passengers, landing, emergency, plane, stories, videos, daily, cnn, com, gorillas, evacuates",Malware Delivery Lure,60.6,CEAS_08
+1,1406,"alert, custom, cnn, alerts, settings, cable, network, news, click, email, com, warner",Malware Delivery Lure,100.0,CEAS_08
+6,987,"mccain, dakota, hilton, paris, oil, obama, stories, videos, daily, cnn, com",Malware Delivery Lure,100.0,CEAS_08
+2,962,"cnn, montauk, beheading, suspect, monster, police, mom, murder, stories, videos, daily",Malware Delivery Lure,100.0,CEAS_08
+0,872,"men, revolutionary, women, opera, client, using, libidos, mail, low, cream, ice",Bulk Marketing / Other Spam,67.9,CEAS_08

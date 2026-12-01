@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {% include '_head.html' %}
+  <title>Phishing Hook - Batch scan</title>
+</head>
+<body>
+{% set active = 'batch' %}
+{% include '_nav.html' %}
+<main class="page">
+  <section class="hero" style="padding-bottom:22px">
+    <span class="badge reveal">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2.5" width="12" height="3" rx="1"/><rect x="2" y="7" width="12" height="3" rx="1"/><rect x="2" y="11.5" width="12" height="3" rx="1"/></svg>
+      Mailbox vulnerability assessment
+    </span>
+    <h1 class="reveal">Scan a whole inbox<br>in one go.</h1>
+    <p class="lead reveal">Upload a CSV of emails (up to {{ max_rows }}) or up to {{ max_files }} <b>.eml</b> files. You get the risk profile of the whole set,
+      the most common attack types and red flags, and every email's verdict. If the CSV has a <b>label</b> column, Phishing Hook also grades itself.</p>
+  </section>
+
+  <section class="section">
+    <div class="card">
+      <h2>Emails to scan</h2>
+      <label class="dropzone big" id="dropzone" for="batchFiles">
+        <input id="batchFiles" type="file" accept=".csv,.eml,message/rfc822" multiple hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 15V4m0 0-4 4m4-4 4 4"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+        <b>Drop one CSV file or several .eml files</b>
+        <span>CSV columns (any order, any case): <code>subject</code>, <code>body</code> (or <code>text</code>), optional <code>sender</code> and <code>label</code> (phishing/legitimate or 1/0)</span>
+        <span class="dz-file" id="dzFile"></span>
+      </label>
+      <div class="btns">
+        <button class="btn accent" id="scanBtn" type="button" disabled>Scan emails</button>
+        {% if has_demo %}
+        <button class="btn ghost" id="demoCsv" type="button">Try the demo CSV (30 labelled emails)</button>
+        <button class="btn ghost" id="demoEml" type="button">Try the 4 demo .eml files</button>
+        <a class="btn ghost" href="/samples/demo_batch.csv">Download CSV template</a>
+        {% endif %}
+      </div>
+      <p class="hint">Each email is analysed with the same model and rules as the Analyzer and is saved in the history (without its body).
+        Scanning takes about 0.03 seconds per email.</p>
+    </div>
+  </section>
+
+  <div id="batchOut"></div>
+</main>
+{% include '_footer.html' %}
+<script src="{{ url_for('static', filename='particles.js') }}"></script>
+<script src="{{ url_for('static', filename='common.js') }}"></script>
+<script src="{{ url_for('static', filename='batch.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+,Credential / login request,Threat / account suspension,Urgency language,Generic greeting ('Dear customer'),Financial lure terms,Reward / prize language,Pharma / adult terms,Contains a URL,'@' inside URL,Subject starts with RE:/FW:,Work / reply-chain cues
+Nazario · phish,52.2,23.5,24.1,21.2,25.3,11.6,0.0,16.5,1.9,5.0,31.6
+Nigerian_Fraud · phish,7.9,2.2,59.1,43.3,96.1,36.0,0.1,37.0,0.1,2.1,60.1
+CEAS_08 · phish,1.0,1.1,1.6,0.3,3.0,6.0,22.2,68.8,13.6,3.3,6.3
+Enron · phish,3.7,1.8,10.8,3.5,24.4,20.6,21.1,33.7,0.0,6.3,21.9
+SpamAssassin · phish,4.9,1.8,21.1,6.0,47.3,47.6,9.2,60.5,4.9,5.7,46.2
+Ling · phish,7.0,3.1,29.7,4.1,40.0,66.2,4.6,48.7,0.2,5.9,39.1
+CEAS_08 · legit,6.0,3.3,8.7,0.4,6.5,17.9,0.7,67.5,1.8,55.3,81.1
+Enron · legit,3.3,2.9,9.5,0.2,11.9,10.8,0.2,9.3,0.0,30.7,55.4
+SpamAssassin · legit,4.9,2.7,3.6,0.1,10.2,20.2,1.1,87.2,0.4,52.2,71.1
+Ling · legit,1.8,3.1,20.9,0.1,10.1,14.5,0.9,38.5,0.0,8.1,30.8

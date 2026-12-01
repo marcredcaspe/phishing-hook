@@ -1,0 +1,9 @@
+category,count,percent,inherent_severity,mitre_attack
+Bulk Marketing / Other Spam,20962,49.2,Low,"T1566 Phishing (bulk, low-targeting)"
+Pharma / Adult Spam,6622,15.5,Medium,T1566.002 Phishing: Spearphishing Link (fraudulent storefronts)
+Malware Delivery Lure,4739,11.1,Critical,T1566.001 Phishing: Spearphishing Attachment; T1204.002 User Execution: Malicious File
+Counterfeit Goods / Software,3241,7.6,Medium,T1566.002 Phishing: Spearphishing Link; pirated software may carry malware (T1204)
+Advance-Fee Fraud (419),2995,7.0,High,T1566 Phishing (social-engineering fraud); T1598 Phishing for Information
+Credential Harvesting,1842,4.3,Critical,T1566.002 Phishing: Spearphishing Link; T1598 Phishing for Information; leads to T1078 Valid Accounts
+Financial / Investment Scam,1829,4.3,High,T1566 Phishing (fraud / pump-and-dump); T1598 Phishing for Information
+Prize / Lottery Scam,371,0.9,High,T1566 Phishing; T1598 Phishing for Information (personal/financial data)

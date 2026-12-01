@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  {% include '_head.html' %}
+  <title>Incident report #{{ a.id }} - Phishing Hook</title>
+</head>
+<body class="doc-body">
+{% set ef = r.get('email_file') or {} %}
+{% set h = ef.get('headers') or {} %}
+<div class="doc-toolbar noprint">
+  <a class="btn ghost small" href="javascript:history.length > 1 ? history.back() : window.close()">← Back</a>
+  <span class="spacer"></span>
+  <a class="btn ghost small" href="/api/history/{{ a.id }}.json">Download JSON</a>
+  <button class="btn accent small" type="button" onclick="window.print()">Print / Save as PDF</button>
+</div>
+<main class="doc">
+  <header class="doc-head">
+    <div class="doc-brand">{% with logo_class='doc-logo' %}{% include '_logo.html' %}{% endwith %}
+      <div><b>Phishing Hook</b><span>Email threat incident report</span></div></div>
+    <div class="doc-id"><b>Incident #{{ a.id }}</b><span>Generated {{ generated }}</span></div>
+  </header>
+
+  <section class="doc-verdict tier-border-{{ r.risk_tier }}">
+    <div class="doc-tier tp-{{ r.risk_tier }}">{{ r.risk_tier }}</div>
+    <div>
+      <h1>{{ r.verdict }}</h1>
+      <p><b>Recommended action:</b> {{ r.recommended_action }}</p>
+      <p class="muted">ML phishing probability {{ "%.1f"|format(r.probability * 100) }}% (decision threshold {{ r.get('threshold', meta.threshold) }})
+        {% if r.get('escalations') %} · model tier {{ r.model_risk_tier }}, raised by rule{% endif %}</p>
+    </div>
+  </section>
+  {% if r.get('escalations') %}
+  <ul class="doc-escalations">{% for e in r.escalations %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <h2>1. Email</h2>
+  <table class="doc-table">
+    <tr><th>From</th><td>{{ a.sender or '-' }}</td></tr>
+    <tr><th>Subject</th><td>{{ a.subject or '-' }}</td></tr>
+    {% if h %}
+    {% if h.reply_to %}<tr><th>Reply-To</th><td>{{ h.reply_to }}</td></tr>{% endif %}
+    {% if h.return_path %}<tr><th>Return-Path</th><td>{{ h.return_path }}</td></tr>{% endif %}
+    <tr><th>Sent</th><td>{{ h.date or '-' }}</td></tr>
+    <tr><th>Message-ID</th><td><code>{{ h.message_id or '-' }}</code></td></tr>
+    <tr><th>Authentication</th><td>SPF <b>{{ h.authentication.spf }}</b> · DKIM <b>{{ h.authentication.dkim }}</b> · DMARC <b>{{ h.authentication.dmarc }}</b></td></tr>
+    <tr><th>Origin server</th><td>{% if h.origin %}{{ h.origin.from }} {% if h.origin.ip %}<code>{{ h.origin.ip }}</code>{% endif %} ({{ h.received_hops }} hops){% else %}-{% endif %}</td></tr>
+    {% endif %}
+    <tr><th>Body fingerprint</th><td><code>SHA-256 {{ a.body_sha256 }}</code> ({{ a.body_chars }} characters; body not stored)</td></tr>
+    <tr><th>Analysed</th><td>{{ a.ts }} · via {{ a.channel }} · by {{ a.actor }}{% if a.ip %} ({{ a.ip }}){% endif %}</td></tr>
+  </table>
+
+  <h2>2. Threat assessment</h2>
+  <table class="doc-table">
+    <tr><th>Threat category</th><td>{{ r.threat_category }}</td></tr>
+    <tr><th>Inherent severity</th><td>{{ r.inherent_severity }}</td></tr>
+    <tr><th>MITRE ATT&amp;CK</th><td>{{ r.mitre_attack }}</td></tr>
+    <tr><th>Anomaly score</th><td>{{ r.anomaly.percent if r.anomaly else 'n/a' }}/100 (Isolation Forest)</td></tr>
+    {% if r.paragraph_scan %}<tr><th>Paragraph scan</th><td>Highest paragraph {{ "%.1f"|format(r.paragraph_scan.max_probability * 100) }}% (paragraph {{ r.paragraph_scan.index }} of {{ r.paragraph_scan.n_paragraphs }}){{ ' · ALERT' if r.paragraph_scan.get('alert') else '' }}</td></tr>{% endif %}
+  </table>
+
+  <h2>3. Red flags ({{ r.red_flags|length }})</h2>
+  {% if r.red_flags %}
+  <table class="doc-table flags">
+    <tr><th>Severity</th><th>Finding</th><th>Explanation</th></tr>
+    {% for f in r.red_flags %}<tr><td><span class="sev sev-{{ f.severity }}">{{ f.severity }}</span></td><td><b>{{ f.flag }}</b>{% if f.source %} <span class="muted">({{ f.source }})</span>{% endif %}</td><td>{{ f.detail }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p class="muted">No rule-based red flags.</p>{% endif %}
+
+  <h2>4. Indicators of compromise</h2>
+  <table class="doc-table">
+    <tr><th>URLs (defanged)</th><td>{% for u in r.urls %}<code>{{ u|defang }}</code><br>{% else %}none{% endfor %}</td></tr>
+    {% for x in ef.get('attachments', []) %}
+    <tr><th>Attachment</th><td><b>{{ x.filename }}</b> · {{ x.content_type }} · {{ x.size }} bytes · risk {{ x.risk }}<br><code>SHA-256 {{ x.sha256 }}</code></td></tr>
+    {% endfor %}
+    {% if h.origin and h.origin.ip %}<tr><th>Sending IP</th><td><code>{{ h.origin.ip }}</code></td></tr>{% endif %}
+  </table>
+
+  <h2>5. Model explanation</h2>
+  <div class="doc-cols">
+    <div><b>Pushed toward phishing</b><ul>{% for n, v in r.explanation.toward_phishing %}<li><code>{{ n }}</code> +{{ v }}</li>{% else %}<li class="muted">none</li>{% endfor %}</ul></div>
+    <div><b>Pushed toward legitimate</b><ul>{% for n, v in r.explanation.toward_legitimate %}<li><code>{{ n }}</code> {{ v }}</li>{% else %}<li class="muted">none</li>{% endfor %}</ul></div>
+  </div>
+
+  <h2>6. Response checklist</h2>
+  <ul class="checklist">
+    {% for p in r.playbook %}<li><span class="box"></span>{{ p }}</li>{% endfor %}
+    <li><span class="box"></span>Preserve evidence: keep the original .eml, the URLs and attachment hashes above.</li>
+    <li><span class="box"></span>Record the outcome and close the incident in the ticketing system.</li>
+  </ul>
+
+  <h2>7. Analyst review</h2>
+  <table class="doc-table">
+    <tr><th>Feedback</th><td>{% if a.feedback %}{{ 'Phishing' if a.feedback.true_label == 1 else 'Legitimate' }} ({{ a.feedback.outcome|replace('_', ' ') }}) by {{ a.feedback.actor }}, {{ a.feedback.ts }}{% else %}Not reviewed yet{% endif %}</td></tr>
+    <tr><th>Reviewed by</th><td class="sign">&nbsp;</td></tr>
+    <tr><th>Date / signature</th><td class="sign">&nbsp;</td></tr>
+  </table>
+
+  <footer class="doc-foot">Phishing Hook · {{ meta.name }} · trained {{ meta.trained_at }} ·
+    {{ project.course }}{% if project.group_name %} · {{ project.group_name }}{% endif %}.
+    Automated analysis: confirm before taking irreversible action.</footer>
+</main>
+</body>
+</html>

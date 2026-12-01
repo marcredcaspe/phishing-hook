@@ -1,0 +1,27 @@
+feature,description,measure,phishing,legitimate,lift (phish/legit)
+n_urls,Contains a URL,% of emails,52.407,44.841,1.17
+has_ip_url,Raw IP-address URL,% of emails,0.634,0.094,6.72
+n_shortener_urls,URL shortener,% of emails,0.021,0.166,0.13
+n_risky_tld_urls,"High-risk TLD (.ru, .cn, .tk, ...)",% of emails,2.207,0.507,4.35
+url_has_at,'@' inside URL,% of emails,7.19,0.823,8.73
+max_subdomains,Subdomains in URL host,mean,0.834,0.979,0.85
+n_distinct_domains,Distinct link domains,% of emails,52.405,44.841,1.17
+has_html,HTML markup,% of emails,0.04,0.051,0.78
+n_money_mentions,Money amounts,% of emails,18.77,10.07,1.86
+lex_urgency,Urgency language,% of emails,10.929,9.262,1.18
+lex_credential,Credential / login request,% of emails,4.514,4.57,0.99
+lex_threat,Threat / account suspension,% of emails,2.279,3.056,0.75
+lex_reward,Reward / prize language,% of emails,15.603,15.137,1.03
+lex_financial,Financial lure terms,% of emails,20.185,9.264,2.18
+lex_call_to_action,Call to action ('click here'),% of emails,33.098,22.051,1.5
+lex_generic_greeting,Generic greeting ('Dear customer'),% of emails,5.669,0.273,20.79
+lex_pharma_adult,Pharma / adult terms,% of emails,18.598,0.553,33.63
+benign_cues,Work / reply-chain cues,% of emails,18.424,66.86,0.28
+subject_all_caps,ALL-CAPS subject,% of emails,4.854,0.28,17.32
+subject_has_re_fwd,Subject starts with RE:/FW:,% of emails,4.387,42.359,0.1
+n_exclamations,Exclamation marks,% of emails,46.626,23.634,1.97
+caps_ratio,Upper-case ratio,mean,0.073,0.041,1.8
+digit_ratio,Digit ratio,mean,0.023,0.034,0.69
+log_body_len,Body length (log),mean,6.301,6.954,0.91
+log_subject_len,Subject length (log),mean,3.356,3.541,0.95
+lexical_diversity,Lexical diversity,mean,0.737,0.63,1.17

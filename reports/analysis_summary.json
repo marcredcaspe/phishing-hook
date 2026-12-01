@@ -1,0 +1,15 @@
+{
+  "rows": 81837,
+  "phishing": 42601,
+  "legitimate": 39236,
+  "threat_categories": {
+    "Bulk Marketing / Other Spam": 20962,
+    "Pharma / Adult Spam": 6622,
+    "Malware Delivery Lure": 4739,
+    "Counterfeit Goods / Software": 3241,
+    "Advance-Fee Fraud (419)": 2995,
+    "Credential Harvesting": 1842,
+    "Financial / Investment Scam": 1829,
+    "Prize / Lottery Scam": 371
+  }
+}

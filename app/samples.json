@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Credential harvesting - fake bank security alert",
+    "sender": "BDO Security Team <security-alert@bdo-online-verify.xyz>",
+    "subject": "URGENT: Your account has been suspended",
+    "body": "Dear Customer,\n\nWe detected unusual activity on your online banking account. For your protection, your account has been temporarily suspended.\n\nTo restore access you must verify your account details within 24 hours, otherwise your account will be permanently closed.\n\nClick here to verify your identity: http://192.168.45.12/bdo/login.php?session=88213\n\nYou will be asked to confirm your username, password and the One-Time PIN sent to your mobile.\n\nThank you,\nBDO Online Security Department"
+  },
+  {
+    "name": "Advance-fee fraud (419)",
+    "sender": "Barrister James Okafor <jokafor.chambers@yahoo.com>",
+    "subject": "STRICTLY CONFIDENTIAL BUSINESS PROPOSAL",
+    "body": "Dear Friend,\n\nI am Barrister James Okafor, personal attorney to the late Engr. Robert Hale who died in a car accident with his entire family. He left a deposit of US$12,500,000 (Twelve Million Five Hundred Thousand United States Dollars) with a bank here, and the bank has asked me to present the next of kin or the funds will be confiscated.\n\nSince you share the same surname, I want to present you as the beneficiary so that the funds can be transferred to your bank account. You will receive 40% of the total sum. This transaction is 100% risk free.\n\nKindly reply urgently with your full name, phone number and bank details so we can proceed.\n\nBest regards,\nBarrister James Okafor"
+  },
+  {
+    "name": "Malware lure - fake invoice attachment",
+    "sender": "Accounts Payable <billing@dhl-invoices.top>",
+    "subject": "Invoice #INV-20931 overdue - see attached",
+    "body": "Hello,\n\nPlease see attached invoice for your recent shipment. Payment is now 15 days overdue.\n\nTo view the document, open the attachment INV-20931.zip and enable content when prompted, otherwise the scanned document will not display correctly.\n\nIf payment is not received within 48 hours your parcel will be returned and a late fee of $250 will be charged.\n\nRegards,\nDHL Billing Department"
+  },
+  {
+    "name": "Prize / lottery scam",
+    "sender": "GCash Promo Team <gcash.rewards2026@gmail.com>",
+    "subject": "CONGRATULATIONS!!! You have WON PHP 50,000",
+    "body": "Congratulations!!! Your mobile number was selected as one of the lucky winners of our GCash 2026 Anniversary Raffle. You have won PHP 50,000 cash prize!\n\nTo claim your prize, click the link below and enter your GCash number and MPIN for verification:\nhttp://bit.ly/gcash-claim-prize\n\nThis offer expires today only. Act now!"
+  },
+  {
+    "name": "Legitimate - project meeting email",
+    "sender": "Maria Santos <maria.santos@butuandoctors.edu.ph>",
+    "subject": "Re: IT113 final project meeting schedule",
+    "body": "Hi everyone,\n\nThanks for the updates yesterday. Let's meet on Thursday at 3:00 PM in the computer lab to finalize the model evaluation section and rehearse the presentation.\n\nPlease bring your laptops and make sure the latest version of the notebook is pushed to our shared folder. I've attached the draft agenda.\n\nRegards,\nMaria"
+  },
+  {
+    "name": "Legitimate - software mailing list",
+    "sender": "Python Mailing List <python-list@python.org>",
+    "subject": "[Python] Bug in pandas read_csv with encoding errors",
+    "body": "Hi all,\n\nI'm running pandas 2.2 on Windows and read_csv raises a UnicodeDecodeError when the file contains Latin-1 characters. Setting encoding_errors='replace' fixes it, but is there a better approach? Here is a minimal example:\n\nimport pandas as pd\ndf = pd.read_csv('data.csv', encoding='latin-1')\n\nAny suggestions appreciated.\n\nThanks,\nKevin"
+  },
+  {
+    "name": "Evasion test - obfuscated pharma spam",
+    "sender": "Best Pharmacy <info@cheap-meds-online.ru>",
+    "subject": "V.i.a.g.r.a and C*i*a*l*i*s - 80% OFF",
+    "body": "Get v-i-a-g-r-a and c.i.a.l.i.s at the lowest prices!!! No prescription needed. Discreet worldwide shipping. Order now at www.cheap-meds-online.ru and save 80% today only!"
+  },
+  {
+    "name": "Evasion test - phishing hidden in business text (good-word attack)",
+    "sender": "IT Helpdesk <helpdesk@mail-quota-support.info>",
+    "subject": "Mailbox quota notice",
+    "body": "Your mailbox has exceeded its storage quota. Verify your account at http://mail-quota-support.info/owa/login to avoid suspension of email services.\n\nRegarding the meeting schedule for next week, please find the agenda attached. Thanks for your comments on the draft report; I have updated the figures for the conference call and will send the minutes after the review. Let me know if the deal schedule for the gas contract needs changes.\n\nRegards,\nIT Helpdesk"
+  }
+]

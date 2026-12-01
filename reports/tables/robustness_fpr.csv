@@ -1,0 +1,2 @@
+test,Phishing Hook (blocking decision),Phishing Hook + paragraph warning layer,Adversarially-trained alternative
+"False-positive rate on 3,000 clean legitimate emails",0.010666666666666666,0.04066666666666666,0.017

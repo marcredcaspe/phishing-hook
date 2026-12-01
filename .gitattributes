@@ -1,0 +1,19 @@
+# Windows batch files must keep CRLF line endings or cmd.exe can misread them.
+*.bat   text eol=crlf
+*.sh    text eol=lf
+*.py    text
+*.html  text
+*.css   text
+*.js    text
+*.md    text
+*.json  text
+
+# Binary files: never touch line endings.
+*.png     binary
+*.ico     binary
+*.woff    binary
+*.joblib  binary
+*.gz      binary
+*.pdf     binary
+*.docx    binary
+*.ipynb   text

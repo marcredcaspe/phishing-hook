@@ -1,6 +1,6 @@
 # Phishing Hook: AI/ML Phishing Email Detection & Threat Analysis
 **IT113 – Information Assurance and Security 2 · Final Term Project**
-Group: [GROUP NAME] · Members: [Surname 1], [Surname 2], [Surname 3]
+Members: Marc Red Caspe · Regie Baquiran
 
 ![Phishing Hook](branding/phishing-hook-wordmark-light.png)
 
@@ -135,7 +135,9 @@ the hash-chained audit log, and the history stores no email bodies.
 ## Deliverables
 | Item | Where |
 |---|---|
-| Analytical report (PDF + editable Word) | `report/GROUPNAME_IT113_SURNAME1_SURNAME2_SURNAME3.pdf` / `.docx` |
+| Vulnerability assessment report (PDF + editable Word) | `submission requirements/To pass/IT113_CASPE_BAQUIRAN_Vulnerability_Assessment_Report.pdf` / `.docx` |
+| Analytical report (PDF) | `submission requirements/To pass/IT113_CASPE_BAQUIRAN_Analytical_Report.pdf` |
+| Full scan results (16,368 emails) | `submission requirements/Phishing_Hook_Scan_Results.csv` |
 | Working ML model | `models/phishguard_lr.joblib` (+ `phishguard_isoforest.joblib`; names kept from before the rename, and retraining updates these same files) |
 | Web application | `app/` (run with `run_app.bat`) |
 | Executed notebook | `notebooks/PhishGuard_Analysis.ipynb` |
@@ -144,9 +146,6 @@ the hash-chained audit log, and the history stores no email bodies.
 | Model-selection & defence experiments | `experiments/` |
 | Logo and wordmarks (SVG/PNG) | `branding/` |
 | Demo emails for the presentation | `samples/` |
-
-**Before submitting:** replace `[GROUP NAME]` and `[Surname …]` in the Word report (cover page, header),
-then export to PDF and rename the file to `groupname_IT113_surname1_surname2.pdf` as required.
 
 ## Project structure
 ```
@@ -171,7 +170,7 @@ data/app/              phishing_hook.db (created on first run; history, audit lo
 models/                saved models
 notebooks/             executed Jupyter notebook
 reports/               figures, tables, metrics.json
-report/                final report (PDF, DOCX) and its generator
+report/                generator script from an early report draft
 experiments/           architecture selection and defence experiments
 docs/                  LLM-assisted analysis documentation
 project_info.json      group name and members shown in the app

@@ -35,3 +35,6 @@ app/static/api.js
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# --- Personal working files, kept on this computer only ---
+Claude outputs/

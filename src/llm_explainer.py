@@ -9,7 +9,7 @@ Supports three providers through their plain REST APIs (no SDK needed):
 Configuration (any of):
     * environment variables PHISHINGHOOK_LLM_PROVIDER, PHISHINGHOOK_LLM_API_KEY, PHISHINGHOOK_LLM_MODEL
     * a file named llm_config.json in the project root:
-        {"provider": "gemini", "api_key": "YOUR_KEY", "model": "gemini-3.5-flash"}
+        {"provider": "gemini", "api_key": "YOUR_KEY", "model": "gemini-3.8-flash"}
     * the Settings panel of the web app (kept in memory only, never written to disk)
 
 Security controls built in:
@@ -34,11 +34,18 @@ import urllib.request
 from . import config
 
 DEFAULT_MODELS = {
-    "gemini": "gemini-3.5-flash",
+    "gemini": "gemini-3.8-flash",
     "openai": "gpt-5-mini",
     "anthropic": "claude-haiku-5-5",
 }
-TIMEOUT_S = 60
+TIMEOUT_S = 90
+# If the chosen model is busy or times out, these lighter models are tried next (same provider).
+FALLBACK_MODELS = {
+    "gemini": ["gemini-3.6-flash", "gemini-3.5-flash-lite"],
+    "openai": [],
+    "anthropic": [],
+}
+RETRYABLE_HTTP = {429, 500, 502, 503, 504}
 
 SYSTEM_PROMPT = """You are a senior SOC (Security Operations Center) analyst specialising in email threats.
 You receive (1) the output of a machine-learning phishing detector and (2) a REDACTED email.
@@ -115,7 +122,15 @@ def _call(provider: str, model: str, key: str, user_prompt: str) -> str:
             "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
             "generationConfig": {"responseMimeType": "application/json"},
         }, {"x-goog-api-key": key})
-        return "".join(p.get("text", "") for p in data["candidates"][0]["content"]["parts"])
+        cands = data.get("candidates") or []
+        if not cands:
+            reason = (data.get("promptFeedback") or {}).get("blockReason", "no answer returned")
+            raise ValueError(f"Gemini returned no answer ({reason})")
+        parts = (cands[0].get("content") or {}).get("parts") or []
+        text = "".join(p.get("text", "") for p in parts if isinstance(p, dict) and not p.get("thought"))
+        if not text.strip():
+            raise ValueError(f"Gemini returned an empty answer (finish reason: {cands[0].get('finishReason', 'unknown')})")
+        return text
     if provider == "openai":
         data = _post("https://api.openai.com/v1/chat/completions", {
             "model": model,
@@ -145,15 +160,35 @@ def explain_with_llm(subject: str, body: str, sender: str, ml_result: dict, over
     if not s["api_key"]:
         return {"ok": False, "error": "No API key is set up for the AI analyst. Open AI analyst settings (the ⚙ button next to Ask AI analyst) or create llm_config.json."}
     prompt = build_user_prompt(subject, body, sender, ml_result)
-    try:
-        raw = _call(s["provider"], s["model"], s["api_key"], prompt)
-        analysis = _parse_json(raw)
-    except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", "ignore")[:400]
-        return {"ok": False, "error": f"{s['provider']} API returned HTTP {e.code}: {detail}"}
-    except urllib.error.URLError as e:
-        return {"ok": False, "error": f"Could not reach the {s['provider']} API (internet connection?): {e.reason}"}
-    except (KeyError, IndexError, ValueError, json.JSONDecodeError) as e:
-        return {"ok": False, "error": f"Unexpected response from the LLM: {e}"}
+    models = [s["model"]] + [m for m in FALLBACK_MODELS.get(s["provider"], []) if m != s["model"]]
+    last_error = "Unknown error"
+    for model in models:
+        try:
+            raw = _call(s["provider"], model, s["api_key"], prompt)
+            analysis = _parse_json(raw)
+            if not isinstance(analysis, dict):
+                raise ValueError("the answer was not a JSON object")
+            s["model"] = model
+            break
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", "ignore")[:400]
+            last_error = f"{s['provider']} API returned HTTP {e.code} for {model}: {detail}"
+            if e.code in RETRYABLE_HTTP:
+                continue  # model busy or overloaded: try the next, lighter model
+            return {"ok": False, "error": last_error}
+        except urllib.error.URLError as e:
+            return {"ok": False, "error": f"Could not reach the {s['provider']} API (internet connection?): {e.reason}"}
+        except (TimeoutError, OSError) as e:
+            last_error = f"The {s['provider']} API took too long to answer ({model}): {e}"
+            continue
+        except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError) as e:
+            last_error = f"Unexpected response from the LLM ({model}): {e}"
+            continue
+        except Exception as e:  # never let the AI analyst crash the app
+            return {"ok": False, "error": f"AI analyst error: {type(e).__name__}: {e}"}
+    else:
+        tried = ", ".join(models)
+        return {"ok": False, "error": f"The AI analyst could not get an answer (tried {tried}). "
+                                      f"The models may be busy; try again in a minute. Last error: {last_error}"}
     return {"ok": True, "provider": s["provider"], "model": s["model"], "analysis": analysis,
             "redacted_prompt_preview": prompt[:1500]}

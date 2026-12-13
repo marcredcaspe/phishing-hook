@@ -366,8 +366,12 @@ def api_analyze_eml():
 def api_llm():
     data = request.get_json(force=True, silent=True) or {}
     subject, body, sender = read_email(data)
-    ml = HOOK.analyze(subject=subject, body=body, sender=sender)
-    res = explain_with_llm(subject, body, sender, ml, overrides=RUNTIME_LLM)
+    try:
+        ml = HOOK.analyze(subject=subject, body=body, sender=sender)
+        res = explain_with_llm(subject, body, sender, ml, overrides=RUNTIME_LLM)
+    except Exception as exc:  # the AI analyst is optional: report the problem instead of crashing
+        app.logger.exception("AI analyst request failed")
+        res = {"ok": False, "error": f"AI analyst error: {type(exc).__name__}: {exc}"}
     audit("llm_request", "ok" if res.get("ok") else "error",
           f"{res.get('provider')}/{res.get('model')} (redacted email sent)" + ("" if res.get("ok") else f": {str(res.get('error'))[:120]}"))
     if res.get("ok") and data.get("analysis_id"):
